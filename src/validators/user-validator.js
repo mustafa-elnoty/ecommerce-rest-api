@@ -19,7 +19,7 @@ const active = () =>
     .withMessage("Active field must be a boolean value");
 
 const userIdParam = () =>
-  param("id").isMongoId().withMessage("Invalid user id format");
+  param("userId").isMongoId().withMessage("Invalid user id format");
 
 export const getUserValidator = [userIdParam(), validatorMiddleware];
 
