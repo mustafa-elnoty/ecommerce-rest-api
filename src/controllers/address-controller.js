@@ -4,6 +4,12 @@ import pickAllowedFields from "../helpers/pick-allowed-fields.js";
 import ALLOWED_ADDRESS_FIELDS from "../constants/address-fields.js";
 import * as addressService from "../services/database/address-service.js";
 
+export const getAddresses = asyncHandler(async (req, res) => {
+  const user = await addressService.getDoc({ id: req.user._id });
+
+  res.status(200).json({ data: user.addresses });
+});
+
 export const addAddress = asyncHandler(async (req, res) => {
   const verifiedFields = pickAllowedFields({
     allowedFields: ALLOWED_ADDRESS_FIELDS,

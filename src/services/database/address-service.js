@@ -2,12 +2,28 @@ import mongoose from "mongoose";
 
 import userModel from "../../models/user-model.js";
 import ApiError from "../../utils/api-error.js";
+import * as factory from "./crud-service.js";
+
+export const getDoc = factory.getDoc({
+  Model: userModel,
+  modelName: "User",
+  defaultFields: "-_id addresses",
+});
 
 export const addAddress = async ({ userId, address }) => {
+  const { city, details } = address;
+
   const newAddress = { ...address, _id: new mongoose.Types.ObjectId() };
+
+  const MAX_ADDRESSES = 5;
+
   const doc = await userModel
     .findOneAndUpdate(
-      { _id: userId },
+      {
+        _id: userId,
+        [`addresses.${MAX_ADDRESSES - 1}`]: { $exists: false },
+        addresses: { $not: { $elemMatch: { city, details } } },
+      },
       [
         {
           $set: {
@@ -31,7 +47,20 @@ export const addAddress = async ({ userId, address }) => {
     )
     .select("-_id addresses");
 
-  if (!doc) throw new ApiError(`User not found`, 404);
+  if (!doc) {
+    const duplicate = await userModel.exists({
+      _id: userId,
+      addresses: { $elemMatch: { city, details } },
+    });
+
+    if (duplicate) {
+      throw new ApiError("This address already exists", 409);
+    }
+    throw new ApiError(
+      `You can't have more than ${MAX_ADDRESSES} addresses`,
+      400,
+    );
+  }
 
   return doc.addresses.id(newAddress._id);
 };

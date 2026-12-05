@@ -10,6 +10,7 @@ router.use(protect);
 
 router
   .route("/")
+  .get(addressController.getAddresses)
   .post(addressValidator.addAddressValidator, addressController.addAddress);
 
 router
