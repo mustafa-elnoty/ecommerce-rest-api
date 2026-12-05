@@ -6,7 +6,11 @@ import requiredOrOptional from "../helpers/required-or-optional.js";
 import validatorMiddleware from "../middlewares/validator-middleware.js";
 
 const name = (isRequired = false) =>
-  requiredOrOptional("name", isRequired, "You must enter the name")
+  requiredOrOptional({
+    field: "name",
+    isRequired,
+    msg: "You must enter the name",
+  })
     .isLength({ min: 3, max: 32 })
     .withMessage("Category name must be between 3 and 32");
 

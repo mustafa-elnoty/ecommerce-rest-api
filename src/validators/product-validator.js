@@ -7,27 +7,39 @@ import requiredOrOptional from "../helpers/required-or-optional.js";
 import validatorMiddleware from "../middlewares/validator-middleware.js";
 
 const title = (isRequired = false) =>
-  requiredOrOptional("title", isRequired, "You must enter the title")
+  requiredOrOptional({
+    field: "title",
+    isRequired,
+    msg: "You must enter the title",
+  })
     .isLength({ min: 3, max: 500 })
     .withMessage("product title must be between 3 and 500");
 
 const description = (isRequired = false) =>
-  requiredOrOptional(
-    "description",
+  requiredOrOptional({
+    field: "description",
     isRequired,
-    "You must enter the description",
-  )
+    msg: "You must enter the description",
+  })
     .isLength({ min: 20, max: 2000 })
     .withMessage("Product description must be between 20 and 2000");
 
 const quantity = (isRequired = false) =>
-  requiredOrOptional("quantity", isRequired, "You must enter the quantity")
+  requiredOrOptional({
+    field: "quantity",
+    isRequired,
+    msg: "You must enter the quantity",
+  })
     .isInt({ min: 0 })
     .withMessage("Product quantity can't be negative")
     .toInt();
 
 const price = (isRequired = false) =>
-  requiredOrOptional("price", isRequired, "You must enter the price")
+  requiredOrOptional({
+    field: "price",
+    isRequired,
+    msg: "You must enter the price",
+  })
     .isFloat({ min: 0.01, max: 1e6 })
     .withMessage("Price must be between 0.01 and 1,000,000")
     .toFloat();
@@ -84,11 +96,11 @@ const images = (isRequired = false) =>
     });
 
 const category = (isRequired = false) =>
-  requiredOrOptional(
-    "category",
+  requiredOrOptional({
+    field: "category",
     isRequired,
-    "Product must be belong to parent category",
-  )
+    msg: "Product must be belong to parent category",
+  })
     .isMongoId()
     .withMessage("Invalid category id format");
 

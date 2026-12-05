@@ -24,7 +24,11 @@ const size = () =>
     .toUpperCase();
 
 const quantity = (isRequired = false) =>
-  requiredOrOptional("quantity", isRequired, "Quantity is required")
+  requiredOrOptional({
+    field: "quantity",
+    isRequired,
+    msg: "Quantity is required",
+  })
     .isInt({ min: 0 })
     .withMessage("Quantity must be an integer >= 0")
     .toInt();

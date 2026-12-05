@@ -13,7 +13,7 @@ const title = () =>
     .withMessage("Title must be between 4 and 400 characters");
 
 const rating = (isRequired = false) =>
-  requiredOrOptional("rating", isRequired, "Rating is required")
+  requiredOrOptional({ field: "rating", isRequired, msg: "Rating is required" })
     .isFloat({ min: 1, max: 5 })
     .withMessage("Rating must be between 1.0 and 5.0")
     .toFloat();

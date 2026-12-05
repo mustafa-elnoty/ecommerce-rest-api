@@ -6,17 +6,29 @@ import requiredOrOptional from "../helpers/required-or-optional.js";
 import validatorMiddleware from "../middlewares/validator-middleware.js";
 
 const alias = (isRequired = false) =>
-  requiredOrOptional("alias", isRequired, "You must enter the alias")
+  requiredOrOptional({
+    field: "alias",
+    isRequired,
+    msg: "You must enter the alias",
+  })
     .isLength({ min: 2, max: 50 })
     .withMessage("Alias must be between 2 and 50 characters");
 
 const details = (isRequired = false) =>
-  requiredOrOptional("details", isRequired, "You must enter the details")
+  requiredOrOptional({
+    field: "details",
+    isRequired,
+    msg: "You must enter the details",
+  })
     .isLength({ min: 5, max: 200 })
     .withMessage("Details must be between 5 and 200 characters");
 
 const city = (isRequired = false) =>
-  requiredOrOptional("city", isRequired, "You must enter the city")
+  requiredOrOptional({
+    field: "city",
+    isRequired,
+    msg: "You must enter the city",
+  })
     .isLength({ min: 2, max: 50 })
     .withMessage("City must be between 2 and 50 characters");
 
@@ -28,29 +40,29 @@ const landmark = () =>
     .withMessage("Landmark must be between 3 and 100 characters");
 
 const recipientFirstName = (isRequired = false) =>
-  requiredOrOptional(
-    "recipientFirstName",
+  requiredOrOptional({
+    field: "recipientFirstName",
     isRequired,
-    "You must enter the recipient's first name",
-  )
+    msg: "You must enter the recipient's first name",
+  })
     .isLength({ min: 2, max: 50 })
     .withMessage("Recipient first name must be between 2 and 50 characters");
 
 const recipientLastName = (isRequired = false) =>
-  requiredOrOptional(
-    "recipientLastName",
+  requiredOrOptional({
+    field: "recipientLastName",
     isRequired,
-    "You must enter the recipient's last name",
-  )
+    msg: "You must enter the recipient's last name",
+  })
     .isLength({ min: 2, max: 50 })
     .withMessage("Recipient last name must be between 2 and 50 characters");
 
 const phone = (isRequired = false) =>
-  requiredOrOptional(
-    "phone",
+  requiredOrOptional({
+    field: "phone",
     isRequired,
-    "You must enter the recipient's phone number",
-  )
+    msg: "You must enter the recipient's phone number",
+  })
     .isMobilePhone(["ar-EG"])
     .withMessage("Phone number must be a valid Egyptian mobile number");
 

@@ -18,26 +18,30 @@ const preventUpdateIfUsed =
   };
 
 const code = (isRequired = false) =>
-  requiredOrOptional("code", isRequired, "You must enter the coupon code")
+  requiredOrOptional({
+    field: "code",
+    isRequired,
+    msg: "You must enter the coupon code",
+  })
     .isLength({ min: 3, max: 20 })
     .withMessage("Coupon code must be between 3 and 20 characters");
 
 const discountType = (isRequired = false) =>
-  requiredOrOptional(
-    "discountType",
+  requiredOrOptional({
+    field: "discountType",
     isRequired,
-    "You must enter the discount type",
-  )
+    msg: "You must enter the discount type",
+  })
     .custom(preventUpdateIfUsed("discount type"))
     .isIn(["percentage", "fixed"])
     .withMessage("Discount type must be either percentage or fixed");
 
 const discountValue = (isRequired = false) =>
-  requiredOrOptional(
-    "discountValue",
+  requiredOrOptional({
+    field: "discountValue",
     isRequired,
-    "You must enter the discount value",
-  )
+    msg: "You must enter the discount value",
+  })
     .custom(preventUpdateIfUsed("discount value"))
     .isFloat({ min: 1 })
     .withMessage("Discount value must be at least 1")
@@ -105,7 +109,11 @@ const maxUses = () =>
     .toInt();
 
 const expire = (isRequired = false) =>
-  requiredOrOptional("expire", isRequired, "You must enter the expiration date")
+  requiredOrOptional({
+    field: "expire",
+    isRequired,
+    msg: "You must enter the expiration date",
+  })
     .isISO8601()
     .withMessage("Expiration date must be a valid date")
     .toDate()
