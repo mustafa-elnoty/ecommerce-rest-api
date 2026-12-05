@@ -36,13 +36,9 @@ export const addAddress = async ({ userId, address }) => {
   return doc.addresses.id(newAddress._id);
 };
 
-export const updateAddress = async ({
-  userId,
-  addressId,
-  fieldsToUpdate = {},
-}) => {
+export const updateAddress = async ({ userId, addressId, bodyData = {} }) => {
   const prefixedFields = Object.fromEntries(
-    Object.entries(fieldsToUpdate).map(([key, value]) => [
+    Object.entries(bodyData).map(([key, value]) => [
       `addresses.$.${key}`,
       value,
     ]),

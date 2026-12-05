@@ -75,8 +75,8 @@ export const getDoc =
 
 export const create =
   ({ Model }) =>
-  async ({ fieldsToCreate, processedImage, processedImages }) => {
-    const doc = await Model.create(fieldsToCreate);
+  async ({ bodyData, processedImage, processedImages }) => {
+    const doc = await Model.create(bodyData);
 
     if (processedImage) await writeProcessedFiles([processedImage]);
     if (processedImages) await writeProcessedFiles(processedImages);
@@ -86,10 +86,10 @@ export const create =
 
 export const update =
   ({ Model, modelName = "Document", baseFilter = {} }) =>
-  async ({ id, fieldsToUpdate, processedImage, processedImages }) => {
+  async ({ id, bodyData, processedImage, processedImages }) => {
     const result = await Model.updateOne(
       { _id: id, ...baseFilter },
-      { $set: fieldsToUpdate },
+      { $set: bodyData },
       {
         runValidators: true,
       },

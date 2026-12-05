@@ -6,25 +6,25 @@ export const getCategories = factory.getDocs({ service: categoryService });
 
 export const getCategory = factory.getDoc({
   service: categoryService,
-  fieldParamId: "categoryId",
+  idParamName: "categoryId",
 });
 
 export const createCategory = factory.create({
   service: categoryService,
-  fieldsToCreate: ALLOWED_CATEGORY_FIELDS,
+  allowedFields: ALLOWED_CATEGORY_FIELDS,
 });
 
 export const updateCategory = factory.update({
   service: categoryService,
-  fieldParamId: "categoryId",
-  fieldsToUpdate: ALLOWED_CATEGORY_FIELDS,
+  idParamName: "categoryId",
+  allowedFields: ALLOWED_CATEGORY_FIELDS,
   imageField: "image",
   folderName: "categories",
 });
 
 export const deleteCategory = factory.del({
   service: categoryService,
-  fieldParamId: "categoryId",
+  idParamName: "categoryId",
   imageFields: ["image"],
   folderName: "categories",
 });

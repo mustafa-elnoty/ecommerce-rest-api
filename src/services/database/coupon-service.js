@@ -16,14 +16,14 @@ export const getDoc = factory.getDoc(crudConfig);
 export const create = factory.create({ Model: couponModel });
 export const del = factory.del(crudConfig);
 
-export const update = async ({ id, fieldsToUpdate }) => {
+export const update = async ({ id, bodyData }) => {
   const coupon = await couponModel.findById(id);
 
   if (!coupon) {
     throw new ApiError(`Coupon not found`, 404);
   }
 
-  coupon.set(fieldsToUpdate);
+  coupon.set(bodyData);
 
   if (coupon.discountType === "fixed") {
     coupon.maxDiscount = undefined;

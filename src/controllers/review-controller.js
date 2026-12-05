@@ -16,35 +16,41 @@ export const getReviews = factory.getDocs({
 
 export const getReview = factory.getDoc({
   service: reviewService,
-  fieldParamId: "reviewId",
+  idParamName: "reviewId",
   populateOptions,
 });
 
-export const createReview = asyncHandler(async (req, res, next) => {
-  const verifiedFields = pickAllowedFields(ALLOWED_REVIEW_FIELDS, req.body);
+export const createReview = asyncHandler(async (req, res) => {
+  const verifiedFields = pickAllowedFields({
+    allowedFields: ALLOWED_REVIEW_FIELDS,
+    data: req.body,
+  });
 
   const review = await reviewService.create({
     userId: req.user._id,
     productId: req.params.productId,
-    verifiedFields,
+    bodyData: verifiedFields,
   });
 
   res.status(201).json({ data: review });
 });
 
-export const updateReview = asyncHandler(async (req, res, next) => {
-  const verifiedFields = pickAllowedFields(ALLOWED_REVIEW_FIELDS, req.body);
+export const updateReview = asyncHandler(async (req, res) => {
+  const verifiedFields = pickAllowedFields({
+    allowedFields: ALLOWED_REVIEW_FIELDS,
+    data: req.body,
+  });
 
   const review = await reviewService.update({
     userId: req.user._id,
     reviewId: req.params.reviewId,
-    verifiedFields,
+    bodyData: verifiedFields,
   });
 
   res.status(200).json({ data: review });
 });
 
-export const deleteReview = asyncHandler(async (req, res, next) => {
+export const deleteReview = asyncHandler(async (req, res) => {
   const { _id, role } = req.user;
 
   await reviewService.deleteReview({
@@ -53,5 +59,5 @@ export const deleteReview = asyncHandler(async (req, res, next) => {
     reviewId: req.params.reviewId,
   });
 
-  res.status(204).send();
+  res.sendStatus(204);
 });

@@ -22,18 +22,18 @@ export const getDocs = factory.getDocs({
   selectFields: reviewFields.ALLOWED_REVIEW_SELECT_FIELDS,
 });
 
-export const create = async ({ userId, productId, verifiedFields }) => {
+export const create = async ({ userId, productId, bodyData }) => {
   const product = await productModel.exists({ _id: productId });
   if (!product) throw new ApiError(`Product not found`, 404);
 
   return reviewModel.create({
-    ...verifiedFields,
+    ...bodyData,
     user: userId,
     product: productId,
   });
 };
 
-export const update = async ({ userId, reviewId, verifiedFields }) => {
+export const update = async ({ userId, reviewId, bodyData }) => {
   const userReview = await reviewModel.findOne({
     _id: reviewId,
     user: userId,
@@ -41,7 +41,7 @@ export const update = async ({ userId, reviewId, verifiedFields }) => {
 
   if (!userReview) throw new ApiError(`Review not found`, 404);
 
-  Object.assign(userReview, verifiedFields);
+  userReview.set(bodyData);
 
   await userReview.save();
 

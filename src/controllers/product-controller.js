@@ -17,22 +17,25 @@ export const getProducts = factory.getDocs({ service: productService });
 
 export const getProduct = factory.getDoc({
   service: productService,
-  fieldParamId: "productId",
+  idParamName: "productId",
   populateOptions,
 });
 
-export const createProduct = asyncHandler(async (req, res, next) => {
-  const fieldsToCreate = pickAllowedFields(
-    productFields.ALLOWED_PRODUCT_CREATE_FIELDS,
-    req.body,
-  );
+export const createProduct = asyncHandler(async (req, res) => {
+  const verifiedFields = pickAllowedFields({
+    allowedFields: productFields.ALLOWED_PRODUCT_CREATE_FIELDS,
+    data: req.body,
+  });
 
-  fieldsToCreate.variants = fieldsToCreate.variants.map((variant) =>
-    pickAllowedFields(variantFields.ALLOWED_VARIANT_CREATE_FIELDS, variant),
+  verifiedFields.variants = verifiedFields.variants.map((variant) =>
+    pickAllowedFields({
+      allowedFields: variantFields.ALLOWED_VARIANT_CREATE_FIELDS,
+      data: variant,
+    }),
   );
 
   const doc = await productService.create({
-    fieldsToCreate,
+    bodyData: verifiedFields,
     processedImage: req.processedImage,
     processedImages: req.processedImages,
   });
@@ -40,29 +43,39 @@ export const createProduct = asyncHandler(async (req, res, next) => {
   res.status(201).json({ data: doc });
 });
 
-export const updateProduct = factory.update({
-  service: productService,
-  fieldParamId: "productId",
-  fieldsToUpdate: productFields.ALLOWED_PRODUCT_UPDATE_FIELDS,
+export const updateProduct = asyncHandler(async (req, res) => {
+  const verifiedFields = pickAllowedFields({
+    allowedFields: productFields.ALLOWED_PRODUCT_UPDATE_FIELDS,
+    data: req.body,
+  });
+
+  await productService.update({
+    productId: req.params.productId,
+    bodyData: verifiedFields,
+    processedImage: req.processedImage,
+    processedImages: req.processedImages,
+  });
+
+  res.sendStatus(204);
 });
 
-export const deleteProduct = asyncHandler(async (req, res, next) => {
+export const deleteProduct = asyncHandler(async (req, res) => {
   await productService.del({ productId: req.params.productId });
 
-  res.status(204).send();
+  res.sendStatus(204);
 });
 
-export const addProductImage = asyncHandler(async (req, res, next) => {
+export const addProductImage = asyncHandler(async (req, res) => {
   await productService.addImage({
     id: req.params.productId,
     newImages: req.body.images,
     processedImages: req.processedImages,
   });
 
-  res.status(204).send();
+  res.sendStatus(204);
 });
 
-export const deleteProductImage = asyncHandler(async (req, res, next) => {
+export const deleteProductImage = asyncHandler(async (req, res) => {
   const { productId, imageName } = req.params;
 
   await productService.deleteImage({
@@ -72,5 +85,5 @@ export const deleteProductImage = asyncHandler(async (req, res, next) => {
     imageName,
   });
 
-  res.status(204).send();
+  res.sendStatus(204);
 });

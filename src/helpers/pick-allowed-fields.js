@@ -1,6 +1,6 @@
-const pickAllowedFields = (allowedFields, reqBody) =>
+const pickAllowedFields = ({ allowedFields, data }) =>
   allowedFields.reduce((acc, field) => {
-    if (reqBody?.[field] !== undefined) acc[field] = reqBody[field];
+    if (data?.[field] !== undefined) acc[field] = data[field];
     return acc;
   }, {});
 

@@ -13,15 +13,18 @@ const sendAuthResponse = (
   res.cookie("refreshToken", refreshToken, REFRESH_TOKEN_COOKIE_OPTIONS);
 
   res.status(statusCode).json({
-    data: pickAllowedFields(AUTH_RESPONSE_FIELDS, user),
+    data: pickAllowedFields({
+      allowedFields: AUTH_RESPONSE_FIELDS,
+      data: user,
+    }),
     accessToken,
   });
 };
 
-export const register = asyncHandler(async (req, res, next) => {
+export const register = asyncHandler(async (req, res) => {
   const { firstName, lastName, email, password } = req.body;
 
-  const { user, accessToken, refreshToken } = await authService.registerUser({
+  const { user, accessToken, refreshToken } = await authService.register({
     firstName,
     lastName,
     email,
@@ -31,7 +34,7 @@ export const register = asyncHandler(async (req, res, next) => {
   sendAuthResponse(res, 201, { user, accessToken, refreshToken });
 });
 
-export const login = asyncHandler(async (req, res, next) => {
+export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
   const { user, accessToken, refreshToken } = await authService.login({
@@ -42,7 +45,7 @@ export const login = asyncHandler(async (req, res, next) => {
   sendAuthResponse(res, 200, { user, accessToken, refreshToken });
 });
 
-export const refreshAccessToken = asyncHandler(async (req, res, next) => {
+export const refreshAccessToken = asyncHandler(async (req, res) => {
   const { refreshToken } = req.cookies;
 
   const accessToken = await authService.refreshAccessToken({ refreshToken });
@@ -50,7 +53,7 @@ export const refreshAccessToken = asyncHandler(async (req, res, next) => {
   res.status(200).json({ accessToken });
 });
 
-export const logout = asyncHandler(async (req, res, next) => {
+export const logout = asyncHandler(async (req, res) => {
   const { refreshToken } = req.cookies;
 
   await authService.logout({ refreshToken });
@@ -59,7 +62,7 @@ export const logout = asyncHandler(async (req, res, next) => {
   res.status(204).send();
 });
 
-export const forgotPassword = asyncHandler(async (req, res, next) => {
+export const forgotPassword = asyncHandler(async (req, res) => {
   const { email } = req.body;
 
   await authService.forgotPassword({ email });
@@ -69,7 +72,7 @@ export const forgotPassword = asyncHandler(async (req, res, next) => {
   });
 });
 
-export const verifyResetCode = asyncHandler(async (req, res, next) => {
+export const verifyResetCode = asyncHandler(async (req, res) => {
   const { email, resetCode } = req.body;
 
   const resetToken = await authService.verifyResetCode({ email, resetCode });
@@ -77,7 +80,7 @@ export const verifyResetCode = asyncHandler(async (req, res, next) => {
   res.status(200).json({ resetToken });
 });
 
-export const resetPassword = asyncHandler(async (req, res, next) => {
+export const resetPassword = asyncHandler(async (req, res) => {
   const { resetToken, newPassword } = req.body;
 
   await authService.resetPassword({ resetToken, newPassword });

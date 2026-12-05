@@ -8,12 +8,7 @@ import * as productFields from "../../constants/product-fields.js";
 
 const crudConfig = { Model: productModel, modelName: "Product" };
 
-export const getById = factory.getById(crudConfig);
-export const hardDelete = factory.del(crudConfig);
-export const addImage = factory.addImage(crudConfig);
-export const deleteImage = factory.deleteImage(crudConfig);
-
-export const validateProductRelations = async ({
+const validateProductRelations = async ({
   category,
   subCategories,
   currentProduct,
@@ -52,6 +47,11 @@ export const validateProductRelations = async ({
   }
 };
 
+export const getById = factory.getById(crudConfig);
+export const hardDelete = factory.del(crudConfig);
+export const addImage = factory.addImage(crudConfig);
+export const deleteImage = factory.deleteImage(crudConfig);
+
 export const getDocs = factory.getDocs({
   Model: productModel,
   baseFilter: { isDeleted: false },
@@ -68,23 +68,19 @@ export const getDoc = factory.getDoc({
   baseFilter: { isDeleted: false },
 });
 
-export const create = async ({
-  fieldsToCreate,
-  processedImage,
-  processedImages,
-}) => {
-  const { category, subCategories } = fieldsToCreate;
+export const create = async ({ bodyData, processedImage, processedImages }) => {
+  const { category, subCategories } = bodyData;
 
   await validateProductRelations({ category, subCategories });
 
   return factory.create({ Model: productModel })({
-    fieldsToCreate,
+    bodyData,
     processedImage,
     processedImages,
   });
 };
 
-export const update = async ({ productId, fieldsToUpdate, processedImage }) => {
+export const update = async ({ productId, bodyData, processedImage }) => {
   const product = await productModel.findOne({
     _id: productId,
     isDeleted: false,
@@ -92,7 +88,7 @@ export const update = async ({ productId, fieldsToUpdate, processedImage }) => {
 
   if (!product) throw new ApiError("Product not found", 404);
 
-  const { category, subCategories } = fieldsToUpdate;
+  const { category, subCategories } = bodyData;
 
   await validateProductRelations({
     category,
@@ -100,7 +96,7 @@ export const update = async ({ productId, fieldsToUpdate, processedImage }) => {
     currentProduct: product,
   });
 
-  product.set(fieldsToUpdate);
+  product.set(bodyData);
 
   if (processedImage) await writeProcessedFiles([processedImage]);
 

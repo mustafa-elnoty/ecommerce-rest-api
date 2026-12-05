@@ -17,8 +17,8 @@ export const update = factory.update({
   modelName: "User",
 });
 
-export const changePassword = async ({ id, reqBody }) => {
-  const { currentPassword, newPassword } = reqBody;
+export const changePassword = async ({ id, bodyData }) => {
+  const { currentPassword, newPassword } = bodyData;
 
   const user = await userModel.findOne({ _id: id }).select("+password");
 

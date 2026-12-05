@@ -3,8 +3,8 @@ import mongoose from "mongoose";
 import productModel from "../../models/product-model.js";
 import ApiError from "../../utils/api-error.js";
 
-export const addVariant = async ({ productId, variantData }) => {
-  const { color = null, size = null } = variantData;
+export const addVariant = async ({ productId, bodyData }) => {
+  const { color = null, size = null } = bodyData;
   const variantId = new mongoose.Types.ObjectId();
 
   const product = await productModel
@@ -14,7 +14,7 @@ export const addVariant = async ({ productId, variantData }) => {
         isDeleted: false,
         variants: { $not: { $elemMatch: { color, size } } },
       },
-      { $push: { variants: { _id: variantId, ...variantData } } },
+      { $push: { variants: { _id: variantId, ...bodyData } } },
       { returnDocument: "after", runValidators: true },
     )
     .select("variants");
@@ -34,13 +34,9 @@ export const addVariant = async ({ productId, variantData }) => {
   );
 };
 
-export const updateVariant = async ({
-  productId,
-  variantId,
-  fieldsToUpdate,
-}) => {
+export const updateVariant = async ({ productId, variantId, bodyData }) => {
   const $set = Object.fromEntries(
-    Object.entries(fieldsToUpdate).map(([field, value]) => [
+    Object.entries(bodyData).map(([field, value]) => [
       `variants.$.${field}`,
       value,
     ]),

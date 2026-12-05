@@ -13,18 +13,18 @@ export const getSubCategories = factory.getDocs({
 
 export const getSubCategory = factory.getDoc({
   service: subCategoryService,
-  fieldParamId: "subCategoryId",
+  idParamName: "subCategoryId",
   populateOptions,
 });
 
-export const createSubCategory = asyncHandler(async (req, res, next) => {
+export const createSubCategory = asyncHandler(async (req, res) => {
   const verifiedFields = pickAllowedFields(
     subCategoriesFields.ALLOWED_SUBCATEGORY_CREATE_FIELDS,
     req.body,
   );
 
   const doc = await subCategoryService.create({
-    allowedFields: verifiedFields,
+    bodyData: verifiedFields,
     categoryId: req.params.categoryId,
     processedImage: req.processedImage,
   });
@@ -32,16 +32,16 @@ export const createSubCategory = asyncHandler(async (req, res, next) => {
   res.status(201).json({ data: doc });
 });
 
-export const updateSubCategory = asyncHandler(async (req, res, next) => {
+export const updateSubCategory = asyncHandler(async (req, res) => {
   const verifiedFields = pickAllowedFields(
     subCategoriesFields.ALLOWED_SUBCATEGORY_UPDATE_FIELDS,
     req.body,
   );
 
   const doc = await subCategoryService.update({
-    allowedFields: verifiedFields,
+    bodyData: verifiedFields,
     subCategoryId: req.params.subCategoryId,
-    categoryId: req.body.category,
+    categoryId: req.body.categoryId,
     processedImage: req.processedImage,
   });
 
@@ -50,7 +50,7 @@ export const updateSubCategory = asyncHandler(async (req, res, next) => {
 
 export const deleteSubCategory = factory.del({
   service: subCategoryService,
-  fieldParamId: "subCategoryId",
+  idParamName: "subCategoryId",
   imageFields: ["image"],
   folderName: "subcategories",
 });

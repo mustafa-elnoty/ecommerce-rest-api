@@ -10,23 +10,23 @@ export const getProfile = factory.getDoc({
 });
 
 export const updateProfile = factory.update({
-  fieldsToUpdate: PROFILE_FIELDS,
+  allowedFields: PROFILE_FIELDS,
   service: profileService,
   imageField: "profileImage",
   folderName: "users",
   getIdFromUser: true,
 });
 
-export const updatePassword = asyncHandler(async (req, res, next) => {
+export const changePassword = asyncHandler(async (req, res) => {
   await profileService.changePassword({
     id: req.user._id,
-    reqBody: req.body,
+    bodyData: req.body,
   });
 
   res.sendStatus(204);
 });
 
-export const deactivateProfile = asyncHandler(async (req, res, next) => {
+export const deactivateProfile = asyncHandler(async (req, res) => {
   await profileService.deactivateProfile({
     id: req.user._id,
   });

@@ -5,14 +5,14 @@ import pickAllowedFields from "../helpers/pick-allowed-fields.js";
 import * as variantFields from "../constants/variant-fields.js";
 
 export const addVariant = asyncHandler(async (req, res) => {
-  const allowedFields = pickAllowedFields(
-    variantFields.ALLOWED_VARIANT_CREATE_FIELDS,
-    req.body,
-  );
+  const verifiedFields = pickAllowedFields({
+    allowedFields: variantFields.ALLOWED_VARIANT_CREATE_FIELDS,
+    data: req.body,
+  });
 
   const variant = await variantService.addVariant({
     productId: req.params.productId,
-    variantData: allowedFields,
+    bodyData: verifiedFields,
   });
 
   res.status(201).json({ data: variant });
@@ -21,16 +21,16 @@ export const addVariant = asyncHandler(async (req, res) => {
 export const updateVariant = asyncHandler(async (req, res) => {
   const { productId, variantId } = req.params;
 
-  const allowedFields = pickAllowedFields(
-    variantFields.ALLOWED_VARIANT_UPDATE_FIELDS,
-    req.body,
-  );
-
-  const variant = await variantService.updateVariant({
-    productId,
-    variantId,
-    fieldsToUpdate: allowedFields,
+  const verifiedFields = pickAllowedFields({
+    allowedFields: variantFields.ALLOWED_VARIANT_UPDATE_FIELDS,
+    data: req.body,
   });
 
-  res.status(200).json({ data: variant });
+  await variantService.updateVariant({
+    productId,
+    variantId,
+    bodyData: verifiedFields,
+  });
+
+  res.sendStatus(204);
 });

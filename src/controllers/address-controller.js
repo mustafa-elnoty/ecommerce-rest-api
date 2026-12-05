@@ -4,39 +4,49 @@ import pickAllowedFields from "../helpers/pick-allowed-fields.js";
 import ALLOWED_ADDRESS_FIELDS from "../constants/address-fields.js";
 import * as addressService from "../services/database/address-service.js";
 
-export const addAddress = asyncHandler(async (req, res, next) => {
+export const addAddress = asyncHandler(async (req, res) => {
+  const verifiedFields = pickAllowedFields({
+    allowedFields: ALLOWED_ADDRESS_FIELDS,
+    data: req.body,
+  });
+
   const doc = await addressService.addAddress({
     userId: req.user._id,
-    address: pickAllowedFields(ALLOWED_ADDRESS_FIELDS, req.body),
+    address: verifiedFields,
   });
 
   res.status(201).json({ data: doc });
 });
 
-export const updateAddress = asyncHandler(async (req, res, next) => {
+export const updateAddress = asyncHandler(async (req, res) => {
+  const verifiedFields = pickAllowedFields({
+    allowedFields: ALLOWED_ADDRESS_FIELDS,
+    data: req.body,
+  });
+
   await addressService.updateAddress({
     userId: req.user._id,
     addressId: req.params.addressId,
-    fieldsToUpdate: pickAllowedFields(ALLOWED_ADDRESS_FIELDS, req.body),
+    bodyData: verifiedFields,
   });
 
-  res.status(204).send();
+  res.sendStatus(204);
 });
 
-export const removeAddress = asyncHandler(async (req, res, next) => {
+export const removeAddress = asyncHandler(async (req, res) => {
   await addressService.removeAddress({
     userId: req.user._id,
     addressId: req.params.addressId,
   });
 
-  res.status(204).send();
+  res.sendStatus(204);
 });
 
-export const setDefaultAddress = asyncHandler(async (req, res, next) => {
+export const setDefaultAddress = asyncHandler(async (req, res) => {
   await addressService.setDefaultAddress({
     userId: req.user._id,
     addressId: req.params.addressId,
   });
 
-  res.status(204).send();
+  res.sendStatus(204);
 });

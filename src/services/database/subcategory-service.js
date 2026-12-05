@@ -29,11 +29,11 @@ const assertCategoryExists = async (categoryId) => {
   if (!categoryExists) throw new ApiError(`Category not found`, 404);
 };
 
-export const create = async ({ allowedFields, categoryId, processedImage }) => {
+export const create = async ({ bodyData, categoryId, processedImage }) => {
   await assertCategoryExists(categoryId);
 
   const subCategory = await subCategoryModel.create({
-    ...allowedFields,
+    ...bodyData,
     category: categoryId,
   });
 
@@ -43,7 +43,7 @@ export const create = async ({ allowedFields, categoryId, processedImage }) => {
 };
 
 export const update = async ({
-  allowedFields,
+  bodyData,
   subCategoryId,
   categoryId,
   processedImage,
@@ -51,8 +51,8 @@ export const update = async ({
   await assertCategoryExists(categoryId);
 
   return factory.update(crudConfig)({
-    subCategoryId,
-    allowedFields,
+    id: subCategoryId,
+    bodyData,
     processedImage,
   });
 };

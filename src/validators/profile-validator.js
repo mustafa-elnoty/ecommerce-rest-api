@@ -65,7 +65,7 @@ export const updateProfileValidator = [
   validatorMiddleware,
 ];
 
-export const updatePasswordValidator = [
+export const changePasswordValidator = [
   currentPassword(),
   newPassword(),
   newPasswordConfirm(),

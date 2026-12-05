@@ -4,7 +4,7 @@ import pickAllowedFields from "../helpers/pick-allowed-fields.js";
 import * as deleteLocalFiles from "../services/storage/local-storage/delete-files.js";
 
 export const getDocs = ({ service }) =>
-  asyncHandler(async (req, res, next) => {
+  asyncHandler(async (req, res) => {
     const { docs, paginationResult } = await service.getDocs({
       sanitizedQuery: req.sanitizedQuery,
       reqParams: req.params,
@@ -19,12 +19,12 @@ export const getDocs = ({ service }) =>
 
 export const getDoc = ({
   service,
-  fieldParamId,
+  idParamName,
   populateOptions,
   getIdFromUser = false,
 }) =>
-  asyncHandler(async (req, res, next) => {
-    const id = getIdFromUser ? req.user._id : req.params[fieldParamId];
+  asyncHandler(async (req, res) => {
+    const id = getIdFromUser ? req.user._id : req.params[idParamName];
 
     const doc = await service.getDoc({
       id,
@@ -34,10 +34,12 @@ export const getDoc = ({
     res.status(200).json({ data: doc });
   });
 
-export const create = ({ service, fieldsToCreate }) =>
-  asyncHandler(async (req, res, next) => {
+export const create = ({ service, allowedFields }) =>
+  asyncHandler(async (req, res) => {
+    const verifiedFields = pickAllowedFields({ allowedFields, data: req.body });
+
     const doc = await service.create({
-      fieldsToCreate: pickAllowedFields(fieldsToCreate, req.body),
+      bodyData: verifiedFields,
       processedImage: req.processedImage,
       processedImages: req.processedImages,
     });
@@ -47,14 +49,16 @@ export const create = ({ service, fieldsToCreate }) =>
 
 export const update = ({
   service,
-  fieldParamId,
-  fieldsToUpdate,
+  idParamName,
+  allowedFields,
   imageField,
   folderName,
   getIdFromUser = false,
 }) =>
-  asyncHandler(async (req, res, next) => {
-    const id = getIdFromUser ? req.user._id : req.params[fieldParamId];
+  asyncHandler(async (req, res) => {
+    const id = getIdFromUser ? req.user._id : req.params[idParamName];
+
+    const verifiedFields = pickAllowedFields({ allowedFields, data: req.body });
 
     const oldDoc = imageField
       ? await service.getById({ id, fields: imageField })
@@ -62,7 +66,7 @@ export const update = ({
 
     await service.update({
       id,
-      fieldsToUpdate: pickAllowedFields(fieldsToUpdate, req.body),
+      bodyData: verifiedFields,
       processedImage: req.processedImage,
       processedImages: req.processedImages,
     });
@@ -79,9 +83,9 @@ export const update = ({
     });
   });
 
-export const del = ({ service, fieldParamId, imageFields, folderName }) =>
-  asyncHandler(async (req, res, next) => {
-    const doc = await service.del({ id: req.params[fieldParamId] });
+export const del = ({ service, idParamName, imageFields, folderName }) =>
+  asyncHandler(async (req, res) => {
+    const doc = await service.del({ id: req.params[idParamName] });
 
     res.status(204).send();
 

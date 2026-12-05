@@ -7,21 +7,21 @@ export const getUsers = factory.getDocs({ service: userService });
 
 export const getUser = factory.getDoc({
   service: userService,
-  fieldParamId: "userId",
+  idParamName: "userId",
 });
 
-export const updateUserRole = asyncHandler(async (req, res, next) => {
+export const updateUserRole = asyncHandler(async (req, res) => {
   const doc = await userService.updateRole({
-    id: req.params.userId,
+    userId: req.params.userId,
     role: req.body.role,
   });
 
   res.status(200).json({ data: doc });
 });
 
-export const updateUserActiveStatus = asyncHandler(async (req, res, next) => {
+export const updateUserActiveStatus = asyncHandler(async (req, res) => {
   await userService.updateUserActiveStatus({
-    id: req.params.userId,
+    userId: req.params.userId,
     active: req.body.active,
   });
 
@@ -30,6 +30,7 @@ export const updateUserActiveStatus = asyncHandler(async (req, res, next) => {
 
 export const deleteUser = factory.del({
   service: userService,
+  idParamName: "userId",
   imageFields: ["profileImage"],
   folderName: "users",
 });

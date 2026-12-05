@@ -17,19 +17,13 @@ export const getDoc = factory.getDoc(crudConfig);
 export const del = factory.del(crudConfig);
 export const getById = factory.getById(crudConfig);
 
-export const updateRole = async ({ id, role }) => {
-  const doc = await userModel.findOneAndUpdate(
-    { _id: id },
-    { role },
-    { returnDocument: "after", runValidators: true },
-  );
+export const updateRole = async ({ userId, role }) => {
+  const result = await userModel.updateOne({ _id: userId }, { role });
 
-  if (!doc) throw new ApiError(`user not found`, 404);
-
-  return doc;
+  if (!result.matchedCount) throw new ApiError(`User not found`, 404);
 };
 
-export const updateUserActiveStatus = async ({ id, active }) => {
-  const result = await userModel.updateOne({ _id: id }, { active });
+export const updateUserActiveStatus = async ({ userId, active }) => {
+  const result = await userModel.updateOne({ _id: userId }, { active });
   if (!result.matchedCount) throw new ApiError(`User not found`, 404);
 };

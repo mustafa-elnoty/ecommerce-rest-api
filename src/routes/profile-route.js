@@ -30,8 +30,8 @@ router.patch(
 
 router.patch(
   "/password",
-  profileValidator.updatePasswordValidator,
-  profileController.updatePassword,
+  profileValidator.changePasswordValidator,
+  profileController.changePassword,
 );
 
 router.patch("/deactivate", profileController.deactivateProfile);
